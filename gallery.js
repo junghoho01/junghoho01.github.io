@@ -97,10 +97,13 @@ function tick() {
 tick();
 setInterval(tick, 15000);
 
+// Let the mobile compositor follow scroll without measuring five sticky panels.
+const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
 let queued = false;
 const clamp = (n) => Math.max(0, Math.min(1, n));
 function paint() {
   queued = false;
+  if (mobile.matches) return;
   const h = innerHeight;
   const progress = reduced.matches ? 0 : clamp(scrollY / h);
   const hero = $(".hero");
@@ -135,11 +138,18 @@ function paint() {
   });
 }
 function schedule() {
-  if (!queued) {
+  if (!mobile.matches && !queued) {
     queued = true;
     requestAnimationFrame(paint);
   }
 }
+mobile.onchange = () => {
+  if (mobile.matches) {
+    document
+      .querySelectorAll(".hero, .intro, .deck, .screens, .text")
+      .forEach((el) => el.removeAttribute("style"));
+  } else schedule();
+};
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", schedule);
 reduced.onchange = schedule;

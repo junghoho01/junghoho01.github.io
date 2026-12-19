@@ -175,6 +175,9 @@ void main(){
     };
     img.src = i + ".webp";
   }
+  const compact = matchMedia("(pointer: coarse), (max-width: 760px)");
+  let bufferHeight = 0,
+    lastWidth = 0;
   let limit = 1800000,
     slowFrames = 0,
     last = 0;
@@ -184,24 +187,38 @@ void main(){
       h = canvas.clientHeight;
     if (!w || !h) return false;
     const now = performance.now();
+    const phone = compact.matches;
     if (now - last > 47 && now - last < 800) slowFrames++;
     else slowFrames = Math.max(0, slowFrames - 1);
     if (slowFrames >= 6) {
-      limit = Math.max(460000, limit * 0.68);
+      limit = Math.max(
+        phone ? 260000 : 460000,
+        (phone ? Math.min(limit, 520000) : limit) * 0.68,
+      );
       slowFrames = 0;
     }
     last = now;
+    // Safari's collapsing toolbar changes the visible height throughout a swipe.
+    // Reuse the same drawing buffer, updating only the camera's aspect ratio.
+    if (
+      !phone ||
+      lastWidth !== w ||
+      Math.abs(h - bufferHeight) > bufferHeight * 0.28
+    ) {
+      lastWidth = w;
+      bufferHeight = h;
+    }
     const scale = Math.min(
       Math.max(devicePixelRatio, w < 700 ? 1.5 : 1),
-      1.65,
-      Math.sqrt(limit / (w * h)),
+      phone ? 1.1 : 1.65,
+      Math.sqrt((phone ? Math.min(limit, 520000) : limit) / (w * bufferHeight)),
     );
     if (
       canvas.width !== Math.round(w * scale) ||
-      canvas.height !== Math.round(h * scale)
+      canvas.height !== Math.round(bufferHeight * scale)
     ) {
       canvas.width = Math.round(w * scale);
-      canvas.height = Math.round(h * scale);
+      canvas.height = Math.round(bufferHeight * scale);
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     [photos[index], photos[index + 1] || photos[index], type].forEach(

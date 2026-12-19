@@ -164,8 +164,22 @@ addEventListener("pointermove", (e) => {
 function schedule() {
   if (!raf) raf = requestAnimationFrame(paint);
 }
+const mobile = matchMedia("(pointer: coarse), (max-width: 760px)");
+let lastScroll = -1,
+  lastRoute = -1;
 function paint(now) {
   raf = 0;
+  const scroll = scrollY;
+  const moving = playing || scroll !== lastScroll;
+  if (
+    mobile.matches &&
+    !reduced.matches &&
+    now - prevTime < (moving ? 15 : 32)
+  ) {
+    schedule();
+    return;
+  }
+  lastScroll = scroll;
   const stride = anchors[0].offsetHeight;
   const total = document.documentElement.scrollHeight - innerHeight;
   if (!stride || total <= 0 || document.hidden) return;
@@ -225,25 +239,30 @@ function paint(now) {
     });
     changeSound();
   }
-  $(".intro").style.opacity = chapter ? 0 : 1 - smooth(local * 3);
-  $(".entry").style.opacity = 1 - 4 * fade * (1 - fade);
-  $(".entry").style.transform =
-    "translateY(" +
-    (motion ? (chapter === base ? -fade : 1 - fade) * 60 : 0) +
-    "px)";
-  const pos = path.getPointAtLength(route * lengthOfRoute);
-  $("circle").setAttribute(
-    "transform",
-    "translate(" + (pos.x - 12) + " " + (pos.y - 80) + ")",
-  );
-  $("#traveled").style.strokeDashoffset = lengthOfRoute * (1 - route);
-  $("aside small").textContent = "Route / " + Math.round(route * 100) + "%";
-  entries.forEach((a, i) =>
-    a.style.setProperty("--pct", clamp(i === 3 ? local / 0.1875 : raw - i)),
-  );
+  if (route !== lastRoute) {
+    lastRoute = route;
+    $(".intro").style.opacity = chapter ? 0 : 1 - smooth(local * 3);
+    $(".entry").style.opacity = 1 - 4 * fade * (1 - fade);
+    $(".entry").style.transform =
+      "translateY(" +
+      (motion ? (chapter === base ? -fade : 1 - fade) * 60 : 0) +
+      "px)";
+    const pos = path.getPointAtLength(route * lengthOfRoute);
+    $("circle").setAttribute(
+      "transform",
+      "translate(" + (pos.x - 12) + " " + (pos.y - 80) + ")",
+    );
+    $("#traveled").style.strokeDashoffset = lengthOfRoute * (1 - route);
+    const percent = "Route / " + Math.round(route * 100) + "%";
+    if ($("aside small").textContent !== percent)
+      $("aside small").textContent = percent;
+    entries.forEach((a, i) =>
+      a.style.setProperty("--pct", clamp(i === 3 ? local / 0.1875 : raw - i)),
+    );
+  }
   $(".flock").style.opacity =
     chapter === 0 && motion ? (1 - fade) * (1 - sky) : 0;
-  if (!chapter && motion)
+  if (!chapter && motion && sky < 0.99)
     birds.forEach((bird, i) => {
       const phase = (elapsed * 0.043 + 0.23 + i * 0.008) % 1;
       const wing = 8 * Math.sin(elapsed * (4 + i * 0.19) + i);

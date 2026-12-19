@@ -639,3 +639,29 @@ iframe.phone {
 .deck [data-place="-2"] {
   --dir: -1;
 }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .project {
+    position: relative;
+  }
+  .screens img {
+    box-shadow: 0 8px 20px #0003;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes reveal {
+        from {
+          transform: translateY(44px) scale(0.95);
+        }
+        to {
+          transform: none;
+        }
+      }
+      .screens {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+}
