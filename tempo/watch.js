@@ -105,10 +105,10 @@ const clamp = (x) => Math.max(0, Math.min(1, x));
 const layers = [".case", ".dial", ".hands", ".bezel", ".crystal"].map($);
 let previous = -1, lastOpen = -1, pending = false;
 function paint() {
-  if (!$(".stage").offsetHeight) return;
-  const p = clamp(
-    scrollY / ($("main").offsetHeight - $(".stage").offsetHeight),
-  );
+  const stageHeight = $(".stage").offsetHeight;
+  const distance = $("main").offsetHeight - stageHeight;
+  if (!stageHeight || distance <= 0) return;
+  const p = clamp(scrollY / distance);
   const mobile = innerWidth <= 800;
   const open = reduced.matches ? +(p > 0.16) : clamp((p - 0.04) * 4);
   const idx = Math.max(0, Math.min(2, Math.floor((p - 0.24) * 4)));
@@ -155,5 +155,6 @@ function schedule() {
 }
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", () => { lastOpen = -1; schedule(); });
+new ResizeObserver(schedule).observe($("main"));
 reduced.onchange = paint;
 paint();
