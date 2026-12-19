@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tempo — T–01 Field Watch</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="watch.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="#start" class="brand"><i></i>TEMPO</a
+      ><a href="#build">Construction ↓</a
+      ><button id="light" aria-pressed="false">◐ Lume</button>
+    </header>
+    <main id="start">
+      <div class="stage">
+        <div
+          class="object"
+          role="img"
+          aria-label="Steel field watch with a live analog dial"
+        >
+          <div class="watch">
+            <div class="band"></div>
+            <div class="lugs"></div>
+            <div class="crown"></div>
+            <div class="case"><div class="engine"></div></div>
+            <div class="dial">
+              <div class="marks"></div>
+              <strong>TEMPO</strong><small>AUTOMATIC<br />200 M</small
+              ><time></time>
+            </div>
+            <div class="hands"><b></b><b></b><b></b><i></i></div>
+            <div class="bezel"></div>
+            <div class="crystal"></div>
+          </div>
+        </div>
+        <div class="hero">
+          <small><u></u> Instrument series &nbsp; / &nbsp; 01</small>
+          <h1>T–01<span>.</span></h1>
+          <h2>Automatic Field Watch</h2>
+          <div class="swatches">
+            <button aria-label="Graphite" aria-pressed="true"></button
+            ><button aria-label="Rescue orange" aria-pressed="false"></button
+            ><button aria-label="Alpine green" aria-pressed="false"></button
+            ><small aria-live="polite">Graphite</small>
+          </div>
+          <a class="action" href="#build">Explore the build &nbsp; ↓</a>
+        </div>
+        <div class="spec">
+          <small></small>
+          <h3></h3>
+          <p></p>
+        </div>
+        <div class="rail">
+          <small>Local time &nbsp; <output></output></small
+          ><small>40 mm &nbsp; / &nbsp; Steel</small>
+        </div>
+      </div>
+      <div id="build"></div>
+    </main>
+    <footer>
+      <small>Tempo &nbsp; / &nbsp; Independent design concept</small>
+      <h3>Set your time.</h3>
+      <p>Select a city and the watch will follow its local time.</p>
+      <div class="cities">
+        <button data-zone="Asia/Kuala_Lumpur">Kuala Lumpur</button
+        ><button data-zone="Asia/Tokyo">Tokyo</button
+        ><button data-zone="Europe/London">London</button
+        ><button data-zone="America/New_York">New York</button>
+      </div>
+      <a href="#start">Return to watch ↑</a>
+    </footer>
+  </body>
+</html>

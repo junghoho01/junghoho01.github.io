@@ -1,0 +1,145 @@
+const $ = (s) => document.querySelector(s);
+for (let i = 0; i < 60; i++) {
+  const tag = i % 5 ? "i" : "b";
+  const a = ' style="--a:' + i * 6 + 'deg"';
+  $(".marks").insertAdjacentHTML(
+    "beforeend",
+    "<" +
+      tag +
+      a +
+      "></" +
+      tag +
+      ">" +
+      (i % 5 || i === 15 ? "" : "<span" + a + ">" + (i / 5 || 12) + "</span>"),
+  );
+}
+for (const [x, y, r] of [
+  [15, 15, 40],
+  [54, 41, 36],
+  [14, 57, 30],
+  [59, 15, 23],
+  [40, 53, 14],
+]) {
+  $(".engine").insertAdjacentHTML(
+    "beforeend",
+    '<div class="gear" style="inset:' +
+      y +
+      "% auto auto " +
+      x +
+      "%;width:" +
+      r +
+      "%;height:" +
+      r +
+      '%"></div>',
+  );
+}
+const buttons = document.querySelectorAll(".swatches button");
+buttons.forEach(
+  (b) =>
+    (b.onclick = () => {
+      buttons.forEach((a) => a.setAttribute("aria-pressed", String(a === b)));
+      document.body.style.setProperty(
+        "--band",
+        getComputedStyle(b).backgroundColor,
+      );
+      $(".swatches small").textContent = b.ariaLabel;
+    }),
+);
+$("#light").onclick = (e) =>
+  e.target.setAttribute(
+    "aria-pressed",
+    String(document.body.classList.toggle("night")),
+  );
+let format;
+function zone(timeZone) {
+  format = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+  tick();
+}
+const hands = document.querySelectorAll(".hands b");
+function tick() {
+  const values = Object.fromEntries(
+    format.formatToParts(new Date()).map((v) => [v.type, v.value]),
+  );
+  const { day, hour, minute, second } = values;
+  $("time").textContent = day;
+  $("output").textContent = [hour, minute, second].join(":");
+  const min = +minute + second / 60;
+  [hour * 30 + min * 0.5, min * 6, second * 6].forEach(
+    (a, i) => (hands[i].style.transform = "rotate(" + a + "deg)"),
+  );
+}
+zone();
+setInterval(tick, 500);
+document.querySelectorAll(".cities button").forEach(
+  (b) =>
+    (b.onclick = () => {
+      zone(b.dataset.zone);
+      $(".rail small").firstChild.textContent = b.textContent + " ";
+      $(".hero small").lastChild.textContent = " " + b.textContent + " / T–01";
+      location.hash = "start";
+    }),
+);
+const parts = [
+  [
+    "Movement",
+    "A rotor winds the mainspring as the wrist moves. Below the dial, a train of gears carries that energy to the hands.",
+  ],
+  [
+    "Dial",
+    "Oversized numerals and broad hands keep the time legible. Switch on Lume to see the markings after dark.",
+  ],
+  [
+    "Crystal",
+    "A polished steel bezel frames the sapphire crystal. The flat surface keeps reflections at the edges.",
+  ],
+];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const layers = [".case", ".dial", ".hands", ".bezel", ".crystal"].map($);
+let previous = -1;
+function paint() {
+  if (!$(".stage").offsetHeight) return;
+  const p = clamp(
+    scrollY / ($("main").offsetHeight - $(".stage").offsetHeight),
+  );
+  const mobile = innerWidth <= 800;
+  const open = reduced.matches ? +(p > 0.16) : clamp((p - 0.04) * 4);
+  const idx = Math.max(0, Math.min(2, Math.floor((p - 0.24) * 4)));
+  if (idx !== previous) {
+    $(".spec small").textContent = "0" + (idx + 1) + " / 03 — Anatomy";
+    $(".spec h3").textContent = parts[idx][0];
+    $(".spec p").textContent = parts[idx][1];
+    previous = idx;
+  }
+  $(".hero").style.opacity = 1 - clamp(open * 2);
+  $(".hero").inert = open > 0.5;
+  $(".spec").style.opacity = clamp(open * 2 - 1);
+  const w = $(".watch");
+  w.style.transform =
+    "scale(" +
+    (1 - open * (mobile ? 0.44 : 0.36)) +
+    ") rotateZ(" +
+    (15 - open * 28) +
+    "deg) rotateY(" +
+    open * (56 + idx * 4) +
+    "deg)";
+  const gap = w.offsetWidth * open;
+  layers.forEach((el, i) => {
+    el.style.transform =
+      "translateZ(" + gap * [-0.78, -0.17, 0.08, 0.46, 0.78][i] + "px)";
+    el.style.opacity = open === 1 && [0, 1, 1, 2, 2][i] !== idx ? 0.68 : 1;
+  });
+  for (const el of document.querySelectorAll(".band,.lugs,.crown"))
+    el.style.opacity = 1 - open;
+}
+addEventListener("scroll", paint, { passive: true });
+addEventListener("resize", paint);
+reduced.onchange = paint;
+paint();

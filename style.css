@@ -619,3 +619,23 @@ iframe.phone {
     animation-duration: 0.32s;
   }
 }
+
+#tempo {
+  background: #d6d8d5;
+  color: #242720;
+}
+#nord {
+  background: #223b49;
+  color: #fcf8ed;
+}
+.deck a[inert] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.deck [data-place="2"] {
+  --dir: 1;
+}
+.deck [data-place="-2"] {
+  --dir: -1;
+}

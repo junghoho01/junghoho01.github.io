@@ -3,7 +3,9 @@ const deck = $(".deck");
 const slides = [...deck.querySelectorAll("a")];
 const caption = $(".caption a");
 const projects = [...document.querySelectorAll(".project")];
-const names = ["Oréa Parfums", "Axial Capital", "Ruang"];
+const names = slides.map((a) =>
+  a.querySelector("img").alt.replace(/ website$/, ""),
+);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let current = 0,
   drag = null,
@@ -12,8 +14,9 @@ let current = 0,
 function show(index) {
   current = (index + slides.length) % slides.length;
   slides.forEach((slide, i) => {
-    const offset = ((i - current + 4) % 3) - 1;
+    const offset = ((i - current + slides.length + 2) % slides.length) - 2;
     slide.dataset.place = offset;
+    slide.inert = Math.abs(offset) > 1;
     slide.setAttribute(
       "aria-label",
       (offset ? "Select " : "Explore ") + names[i],

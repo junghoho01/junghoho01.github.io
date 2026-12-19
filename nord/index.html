@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Norð — Iceland, a field journal</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="journey.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="#start" class="brand"
+        ><svg viewBox="0 0 50 30">
+          <path
+            d="M1 27 16 3l15 24M16 27 31 3l16 24M8 27l8-13 8 13M24 27l7-13 8 13"
+          /></svg
+        >NORÐ</a
+      >
+      <button id="sound" aria-pressed="false"><i></i> Sound off</button
+      ><button id="index">Chapters ☰</button>
+    </header>
+    <main id="start">
+      <section class="cover">
+        <div class="image">
+          <img src="0.webp" alt="Vestrahorn above black volcanic sand" />
+          <h1>Iceland</h1>
+          <img src="0.webp" alt="" class="ridge" />
+        </div>
+        <div class="subtitle">A field journal &nbsp; / &nbsp; Vol. 01</div>
+        <div class="credits">
+          <small>Prologue &nbsp; / &nbsp; Stokksnes</small>
+          <h2>The edge of the Atlantic</h2>
+        </div>
+        <a class="down" href="#falls" aria-label="Begin the journey">↓</a>
+      </section>
+      <div id="scenes"></div>
+    </main>
+    <aside>
+      <svg viewBox="0 0 224 104" aria-label="Illustrated route">
+        <path
+          id="path"
+          d="M12 80Q24 68 26 72T42 60L57 67 78 40 92 46Q110 55 128 31T151 38L163 29 175 41Q190 45 198 23L213 16"
+        />
+        <use href="#path" />
+        <circle r="5" cx="12" cy="80" /></svg
+      ><small>Scroll to travel</small>
+    </aside>
+    <dialog>
+      <button class="close">Close ×</button
+      ><small>Norð &nbsp; / &nbsp; Iceland</small>
+      <nav><a href="#start">00 &nbsp; Stokksnes</a></nav>
+      <small>Travel journal concept · Illustrative route</small>
+    </dialog>
+  </body>
+</html>
