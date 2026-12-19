@@ -103,7 +103,7 @@ const parts = [
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const clamp = (x) => Math.max(0, Math.min(1, x));
 const layers = [".case", ".dial", ".hands", ".bezel", ".crystal"].map($);
-let previous = -1;
+let previous = -1, lastOpen = -1, pending = false;
 function paint() {
   if (!$(".stage").offsetHeight) return;
   const p = clamp(
@@ -112,6 +112,9 @@ function paint() {
   const mobile = innerWidth <= 800;
   const open = reduced.matches ? +(p > 0.16) : clamp((p - 0.04) * 4);
   const idx = Math.max(0, Math.min(2, Math.floor((p - 0.24) * 4)));
+  if (open === lastOpen && idx === previous) return;
+  lastOpen = open;
+  const gap = $(".watch").offsetWidth * open;
   if (idx !== previous) {
     $(".spec small").textContent = "0" + (idx + 1) + " / 03 — Anatomy";
     $(".spec h3").textContent = parts[idx][0];
@@ -122,24 +125,35 @@ function paint() {
   $(".hero").inert = open > 0.5;
   $(".spec").style.opacity = clamp(open * 2 - 1);
   const w = $(".watch");
+  const tilt = open * (56 + idx * 4);
   w.style.transform =
     "scale(" +
     (1 - open * (mobile ? 0.44 : 0.36)) +
     ") rotateZ(" +
     (15 - open * 28) +
     "deg) rotateY(" +
-    open * (56 + idx * 4) +
+    (mobile ? 0 : tilt) +
     "deg)";
-  const gap = w.offsetWidth * open;
+
   layers.forEach((el, i) => {
-    el.style.transform =
-      "translateZ(" + gap * [-0.78, -0.17, 0.08, 0.46, 0.78][i] + "px)";
+    // Project layer separation onto the screen to avoid flattened 3D groups
+    // in WebKit when the luminous dial uses filters.
+    const depth = gap * [-0.78, -0.17, 0.08, 0.46, 0.78][i];
+    const angle = tilt * Math.PI / 180;
+    el.style.transform = mobile
+      ? "translateX(" + depth * Math.sin(angle) + "px) scaleX(" + Math.cos(angle) + ")"
+      : "translateZ(" + depth + "px)";
     el.style.opacity = open === 1 && [0, 1, 1, 2, 2][i] !== idx ? 0.68 : 1;
   });
   for (const el of document.querySelectorAll(".band,.lugs,.crown"))
     el.style.opacity = 1 - open;
 }
-addEventListener("scroll", paint, { passive: true });
-addEventListener("resize", paint);
+function schedule() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; paint(); });
+}
+addEventListener("scroll", schedule, { passive: true });
+addEventListener("resize", () => { lastOpen = -1; schedule(); });
 reduced.onchange = paint;
 paint();

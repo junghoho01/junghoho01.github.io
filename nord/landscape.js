@@ -116,14 +116,17 @@ vec3 picture(sampler2D tex,float id,float u){
  return col;
 }
 void main(){
- vec3 c=picture(a,scene,progress);
+ vec3 c;
  if(dissolve>.001){
  float cloud=mist(uv*vec2(4.,3.)+vec2(clock*.09,0.));
  float edge=uv.y*.53+cloud*.47+dissolve*1.6-.31;
  float mixLevel=smoothstep(.72,1.28,edge);
- c=mix(c,picture(b,scene+1.,0.),mixLevel);
+ // Avoid shading both landscapes outside the visible edge of the fog.
+ if(mixLevel<=0.) c=picture(a,scene,progress);
+ else if(mixLevel>=1.) c=picture(b,scene+1.,0.);
+ else c=mix(picture(a,scene,progress),picture(b,scene+1.,0.),mixLevel);
  c+=vec3(.72,.84,.86)*(.35+cloud*.6)*4.*mixLevel*(1.-mixLevel);
- }
+ }else c=picture(a,scene,progress);
  c*=1.-.43*dot(uv-.5,uv-.5);
  c+=(hash(gl_FragCoord.xy)-.5)*.022;
  gl_FragColor=vec4(c,1.);
@@ -210,7 +213,7 @@ void main(){
     }
     const scale = Math.min(
       Math.max(devicePixelRatio, w < 700 ? 1.5 : 1),
-      phone ? 1.1 : 1.65,
+      phone ? 1 : 1.65,
       Math.sqrt((phone ? Math.min(limit, 520000) : limit) / (w * bufferHeight)),
     );
     if (
