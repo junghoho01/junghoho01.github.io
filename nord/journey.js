@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s);
 const chapters = [
+  ["start", "Stokksnes", "The edge of<br>the Atlantic", ""],
   [
     "falls",
     "Seljalandsfoss",
@@ -19,119 +20,325 @@ const chapters = [
     "The first streak is barely visible. Then a band of green bends over the horizon and the whole sky starts to move.",
   ],
 ];
-chapters.forEach(([id, name, title, copy], i) => {
-  $("#scenes").insertAdjacentHTML(
-    "beforeend",
-    '<section id="' +
-      id +
-      '"><div class="frame"><img alt="" src="' +
-      (i + 1) +
-      '.webp"><div class="copy"><small>0' +
-      (i + 1) +
-      " / " +
-      name +
-      "</small><h3>" +
-      title +
-      "</h3><p>" +
-      copy +
-      '</p><a href="#' +
-      (chapters[i + 1]?.[0] || "start") +
-      '">' +
-      (i === 2 ? "Return to the beginning ↑" : "Next chapter ↓") +
-      "</a></div></div></section>",
-  );
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const modal = $("dialog");
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const smooth = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x));
+const path = $("#path"),
+  lengthOfRoute = path.getTotalLength();
+$("#traveled").setAttribute("d", path.getAttribute("d"));
+$("#traveled").style.strokeDasharray = lengthOfRoute;
+chapters.forEach(([id, name], i) => {
+  const num = "0" + (i + 1);
   $("nav").insertAdjacentHTML(
     "beforeend",
-    '<a href="#' + id + '">0' + (i + 1) + " &nbsp; " + name + "</a>",
+    '<a href="#' +
+      id +
+      '"><img src="' +
+      i +
+      '.webp" alt=""><small>' +
+      num +
+      "</small>" +
+      name +
+      "</a>",
+  );
+  $("#track").insertAdjacentHTML(
+    "beforeend",
+    '<a href="#' +
+      id +
+      '" aria-label="' +
+      name +
+      '"><span>' +
+      num +
+      "</span>" +
+      name +
+      "</a>",
   );
 });
-$("#index").onclick = () => $("dialog").showModal();
-$(".close").onclick = $("nav").onclick = () => $("dialog").close();
-const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const path = $("#path"),
-  len = path.getTotalLength();
-$("use").style.strokeDasharray = len;
-$("use").style.stroke = "inherit";
-const clamp = (x) => Math.max(0, Math.min(1, x));
-let pending = false;
-function paint() {
-  pending = false;
-  const h = $(".cover").offsetHeight;
-  if (!h || document.documentElement.scrollHeight <= innerHeight) return;
-  const ratio = clamp(
-    scrollY / (document.documentElement.scrollHeight - innerHeight),
+$("#sound i").innerHTML = "<b></b>".repeat(5);
+const birds = Array.from({ length: 9 }, (_, i) => {
+  $(".flock").insertAdjacentHTML(
+    "beforeend",
+    '<svg class="bird" viewBox="0 0 30 18"><path/></svg>',
   );
-  const point = path.getPointAtLength(len * ratio);
-  $("circle").setAttribute(
-    "transform",
-    "translate(" + (point.x - 12) + " " + (point.y - 80) + ")",
-  );
-  $("use").style.strokeDashoffset = len * (1 - ratio);
-  $("aside small").textContent =
-    ratio === 0 ? "Scroll to travel" : Math.round(ratio * 100) + "% / Route";
-  const t = reduced.matches ? 0 : clamp(scrollY / h);
-  $("h1").style.transform = "translateY(" + t * 70 + "%)";
-  $(".image").style.transform = "scale(" + (1 + t * 0.32) + ")";
-  $(".subtitle").style.opacity = 1 - 3 * t;
-  document.querySelectorAll("#scenes section").forEach((section) => {
-    const y = section.getBoundingClientRect().top / h;
-    const p = reduced.matches ? 0 : clamp((1 - y) / 1.6);
-    const frame = section.firstChild;
-    frame.firstChild.style.transform =
-      "scale(" + (1.18 - p * 0.18) + ") translateY(" + (p - 1) * 6 + "%)";
-    frame.lastChild.style.transform =
-      "translateY(" + Math.max(0, y) * 28 + "vh)";
-    frame.lastChild.style.opacity = reduced.matches ? 1 : clamp(1.4 - 2 * y);
+  return $(".flock").lastChild;
+});
+const entries = [...document.querySelectorAll("#track a")];
+const anchors = [...document.querySelectorAll(".anchors div")];
+let current = -1,
+  playing = false,
+  night = true,
+  sky = 1,
+  elapsed = 0,
+  autoY = 0,
+  prevTime = 0,
+  raf = 0,
+  render;
+let x = 0,
+  y = 0,
+  dx = 0,
+  dy = 0;
+const canvas = $("canvas");
+function setup() {
+  try {
+    render = landscape(canvas, schedule);
+  } catch (e) {
+    console.warn(e);
+    render = null;
+  }
+  schedule();
+}
+canvas.onwebglcontextlost = (e) => {
+  e.preventDefault();
+  render = null;
+  schedule();
+};
+canvas.onwebglcontextrestored = setup;
+function play(on) {
+  playing = on;
+  autoY = scrollY;
+  if (on && scrollY >= document.documentElement.scrollHeight - innerHeight - 2)
+    autoY = 0;
+  $("#play").setAttribute("aria-pressed", String(on));
+  $("#toggle").textContent = on ? "Pause journey" : "Play journey";
+  schedule();
+}
+function stop() {
+  if (playing) play(false);
+}
+$("#play").onclick = () => play(!playing);
+$("#night").onclick = () => {
+  night = !night;
+  $("#night").setAttribute("aria-pressed", String(night));
+  $("#night span").textContent = night ? "Daylight" : "After dark";
+  schedule();
+};
+$("#index").onclick = () => {
+  stop();
+  modal.showModal();
+};
+$(".close").onclick = () => modal.close();
+function go(i) {
+  stop();
+  modal.close();
+  const n = (i + 4) % 4;
+  history.replaceState(null, "", "#" + chapters[n][0]);
+  scrollTo({
+    top: anchors[n].offsetTop,
+    behavior: reduced.matches ? "instant" : "smooth",
   });
 }
+document.querySelectorAll("a").forEach(
+  (link) =>
+    (link.onclick = (e) => {
+      e.preventDefault();
+      go(chapters.findIndex((item) => "#" + item[0] === link.hash));
+    }),
+);
+$("#next").onclick = () => go(current + 1);
+$("#prev").onclick = () => go(current - 1);
+addEventListener("keydown", (e) => {
+  if (modal.open) return;
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+  if (
+    ["ArrowDown", "ArrowUp", "PageUp", "PageDown", "Home", "End", " "].includes(
+      e.key,
+    )
+  )
+    stop();
+});
+addEventListener("wheel", stop, { passive: true });
+addEventListener(
+  "touchstart",
+  (e) => {
+    if (!e.target.closest("button")) stop();
+  },
+  { passive: true },
+);
+addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || reduced.matches) return;
+  dx = e.clientX / innerWidth - 0.5;
+  dy = e.clientY / innerHeight - 0.5;
+});
 function schedule() {
-  if (!pending) requestAnimationFrame(paint);
-  pending = true;
+  if (!raf) raf = requestAnimationFrame(paint);
+}
+function paint(now) {
+  raf = 0;
+  const stride = anchors[0].offsetHeight;
+  const total = document.documentElement.scrollHeight - innerHeight;
+  if (!stride || total <= 0 || document.hidden) return;
+  const dt = Math.min((now - prevTime) / 1000, 0.15);
+  prevTime = now;
+  if (playing) {
+    autoY += (dt * total) / 38;
+    scrollTo({ top: autoY, behavior: "instant" });
+    if (autoY >= total) play(false);
+  }
+  const raw = scrollY / stride,
+    base = Math.min(3, Math.floor(Math.max(0, raw)));
+  const local = clamp(raw - base),
+    route = clamp(scrollY / total);
+  const fade = base === 3 ? 0 : smooth((local - 0.6) / 0.4);
+  const chapter = base + (fade >= 0.5 ? 1 : 0);
+  const motion = !reduced.matches;
+  if (motion) elapsed += dt;
+  x += (dx - x) * 0.085;
+  y += (dy - y) * 0.085;
+  sky = motion
+    ? sky + (Number(night) - sky) * Math.min(1, dt * 3.2)
+    : Number(night);
+  if (Math.abs(sky - Number(night)) < 0.002) sky = Number(night);
+  const ok = render?.(
+    base,
+    motion ? local : 0,
+    fade,
+    elapsed,
+    sky * (1 - smooth((local - 0.19) / 0.43)),
+    motion ? x : 0,
+    motion ? y : 0,
+  );
+  document.body.classList.toggle("rendered", !!ok);
+  canvas.style.visibility = ok ? "visible" : "hidden";
+  if (!ok) {
+    $(".still").style.backgroundImage = "url(" + chapter + ".webp)";
+    $(".still").style.filter =
+      night && chapter === 0
+        ? "brightness(.48) saturate(1.8) hue-rotate(18deg)"
+        : "brightness(.76)";
+  }
+  if (current !== chapter) {
+    current = chapter;
+    const [id, name, title, note] = chapters[current];
+    $("#location").textContent = "0" + (current + 1) + "   /   " + name;
+    $("h2").innerHTML = title;
+    $(".entry p").textContent = note;
+    $("#down").href = "#" + chapters[(current + 1) % 4][0];
+    $("#down span").textContent =
+      current === 3 ? "Back to start" : "Scroll to explore";
+    $("#down b").textContent = current === 3 ? "↑" : "↓";
+    $("#night").hidden = current !== 0;
+    document.querySelectorAll("nav a,#track a").forEach((a) => {
+      if (a.hash === "#" + id) a.setAttribute("aria-current", "step");
+      else a.removeAttribute("aria-current");
+    });
+    changeSound();
+  }
+  $(".intro").style.opacity = chapter ? 0 : 1 - smooth(local * 3);
+  $(".entry").style.opacity = 1 - 4 * fade * (1 - fade);
+  $(".entry").style.transform =
+    "translateY(" +
+    (motion ? (chapter === base ? -fade : 1 - fade) * 60 : 0) +
+    "px)";
+  const pos = path.getPointAtLength(route * lengthOfRoute);
+  $("circle").setAttribute(
+    "transform",
+    "translate(" + (pos.x - 12) + " " + (pos.y - 80) + ")",
+  );
+  $("#traveled").style.strokeDashoffset = lengthOfRoute * (1 - route);
+  $("aside small").textContent = "Route / " + Math.round(route * 100) + "%";
+  entries.forEach((a, i) =>
+    a.style.setProperty("--pct", clamp(i === 3 ? local / 0.1875 : raw - i)),
+  );
+  $(".flock").style.opacity =
+    chapter === 0 && motion ? (1 - fade) * (1 - sky) : 0;
+  if (!chapter && motion)
+    birds.forEach((bird, i) => {
+      const phase = (elapsed * 0.043 + 0.23 + i * 0.008) % 1;
+      const wing = 8 * Math.sin(elapsed * (4 + i * 0.19) + i);
+      bird.style.transform =
+        "translate(" +
+        (phase * 132 - 15 + Math.sin(i * 57) * 4) +
+        "vw," +
+        (38 -
+          10 * phase +
+          Math.cos(i * 53) * 3 +
+          Math.sin(elapsed * 0.6 + i) * 1.1) +
+        "vh) scale(" +
+        (innerWidth < 760 ? 0.42 : 0.68) * (1 + 0.35 * Math.cos(i)) +
+        ")";
+      bird.firstChild.setAttribute(
+        "d",
+        "M0 " +
+          (9 - wing) +
+          " Q8 5 15 9 Q22 5 30 " +
+          (8 - wing) +
+          " Q21 7 15 12 Q10 7 0 " +
+          (9 - wing),
+      );
+    });
+  if ((motion && !modal.open) || playing) schedule();
 }
 addEventListener("scroll", schedule, { passive: true });
 addEventListener("resize", schedule);
+modal.onclose = schedule;
 reduced.onchange = schedule;
-paint();
-let audio;
-function shore() {
-  const ac = new AudioContext();
-  const noise = ac.createBuffer(1, ac.sampleRate * 5, ac.sampleRate);
+let ac, master, surf, filter, tones;
+function setupSound() {
+  ac = new AudioContext();
+  master = ac.createGain();
+  master.gain.value = 0;
+  master.connect(ac.destination);
+  const noise = ac.createBuffer(1, ac.sampleRate * 7, ac.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  const waves = ac.createBufferSource(),
-    filter = ac.createBiquadFilter(),
-    gain = ac.createGain();
+  const waves = ac.createBufferSource();
+  filter = ac.createBiquadFilter();
+  surf = ac.createGain();
   waves.buffer = noise;
   waves.loop = true;
-  filter.frequency.value = 540;
-  gain.gain.value = 0.11;
-  waves.connect(filter).connect(gain).connect(ac.destination);
+  waves.connect(filter).connect(surf).connect(master);
   const swell = ac.createOscillator(),
     depth = ac.createGain();
-  swell.frequency.value = 0.105;
-  depth.gain.value = 360;
+  swell.frequency.value = 0.11;
+  depth.gain.value = 140;
   swell.connect(depth).connect(filter.frequency);
   swell.start();
   waves.start();
-  for (const f of [110, 164.81, 220.3, 277.18]) {
+  tones = [0, 1, 2, 3].map((i) => {
     const tone = ac.createOscillator(),
       level = ac.createGain();
-    tone.frequency.value = f;
-    level.gain.value = 0.013;
-    tone.connect(level).connect(ac.destination);
+    level.gain.value = 0.019 / (1 + i * 0.33);
+    tone.connect(level).connect(master);
     tone.start();
-  }
-  return ac;
+    return tone;
+  });
+  changeSound();
 }
-$("#sound").onclick = async (e) => {
-  const button = e.currentTarget,
-    on = button.getAttribute("aria-pressed") === "false";
-  audio ??= shore();
-  await (on ? audio.resume() : audio.suspend());
-  button.setAttribute("aria-pressed", String(on));
-  button.lastChild.textContent = on ? " Sound on" : " Sound off";
+function changeSound() {
+  if (!ac) return;
+  const time = ac.currentTime;
+  filter.frequency.setTargetAtTime([410, 1380, 680, 260][current], time, 0.45);
+  surf.gain.setTargetAtTime([0.18, 0.13, 0.105, 0.035][current], time, 0.6);
+  const notes = [
+    [110, 164.81, 220.2, 277.18],
+    [98, 146.83, 220, 293.66],
+    [82.41, 123.47, 196, 246.94],
+    [110, 164.81, 329.63, 493.88],
+  ];
+  tones.forEach((tone, i) =>
+    tone.frequency.setTargetAtTime(notes[current][i], time, 0.65),
+  );
+}
+let timer;
+$("#sound").onclick = async () => {
+  const on = $("#sound").getAttribute("aria-pressed") === "false";
+  if (!ac) setupSound();
+  clearTimeout(timer);
+  if (on) await ac.resume();
+  master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.13);
+  if (!on) timer = setTimeout(() => ac.suspend(), 650);
+  $("#sound").setAttribute("aria-pressed", String(on));
+  $("#sound span").textContent = on ? "Sound on" : "Sound off";
 };
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden && $("#sound").getAttribute("aria-pressed") === "true")
-    $("#sound").click();
-});
+document.onvisibilitychange = () => {
+  if (document.hidden) {
+    stop();
+    if (ac) ac.suspend();
+  } else {
+    if (ac && $("#sound").getAttribute("aria-pressed") === "true") ac.resume();
+    schedule();
+  }
+};
+setup();
