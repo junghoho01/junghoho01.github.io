@@ -38,45 +38,60 @@
       >
     </header>
     <main id="top">
-      <section class="hero" aria-label="精选作品">
-        <div class="intro">
-          <div class="tag">网页设计与开发</div>
-          <h1>精选 <em>作品</em><sup>(05)</sup></h1>
-        </div>
-        <div
-          class="deck"
-          role="group"
-          aria-label="作品轮播，可滑动或使用方向键切换"
-        >
-          <a href="#nord" data-place="0"
-            ><img src="../nord.webp" alt="Norð 网站" draggable="false"
-          /></a>
-          <a href="#orea" data-place="1"
-            ><img src="../orea.webp" alt="Oréa Parfums 网站" draggable="false"
-          /></a>
-          <a href="#axial" data-place="2"
-            ><img
-              src="../axial.webp"
-              alt="Axial Capital 网站"
-              draggable="false"
-          /></a>
-          <a href="#tempo" data-place="-2"
-            ><img src="../tempo.webp" alt="Tempo 网站" draggable="false"
-          /></a>
-          <a href="#ruang" data-place="-1"
-            ><img src="../ruang.webp" alt="Ruang 网站" draggable="false"
-          /></a>
-        </div>
-        <div class="caption">
-          <button aria-label="上一个项目">←</button>
-          <a href="#nord" aria-live="polite">Norð <span>↘</span></a>
-          <button aria-label="下一个项目">→</button>
-        </div>
-        <div class="edge">
-          <a href="#projects">向下滚动 ↓</a
-          ><span>马来西亚 <time></time></span>
-        </div>
-      </section>
+      <div class="runway">
+        <section class="hero" aria-label="精选作品">
+          <div class="orbit" aria-hidden="true">
+            <div class="track"></div>
+            <div class="seal">
+              <svg viewBox="0 0 240 240">
+                <defs>
+                  <path id="circle" d="M120 120m-103 0a103 103 0 1 1 206 0a103 103 0 1 1-206 0" />
+                </defs>
+                <text><textPath href="#circle" textLength="645">XTHINK　✳　网页设计与开发　✳　马来西亚　✳　精选作品　✳　</textPath></text>
+              </svg>
+              <div class="burst"></div>
+            </div>
+            <div class="signature">Xthink</div>
+          </div>
+          <div class="intro">
+            <div class="tag">网页设计与开发</div>
+            <h1>精选 <em>作品</em><sup>(05)</sup></h1>
+          </div>
+          <div
+            class="deck"
+            role="group"
+            aria-label="作品轮播，可滑动或使用方向键切换"
+          >
+            <a href="#nord" data-place="0"
+              ><img src="../nord.webp" alt="Norð 网站" draggable="false"
+            /></a>
+            <a href="#orea" data-place="1"
+              ><img src="../orea.webp" alt="Oréa Parfums 网站" draggable="false"
+            /></a>
+            <a href="#axial" data-place="2"
+              ><img
+                src="../axial.webp"
+                alt="Axial Capital 网站"
+                draggable="false"
+            /></a>
+            <a href="#tempo" data-place="-2"
+              ><img src="../tempo.webp" alt="Tempo 网站" draggable="false"
+            /></a>
+            <a href="#ruang" data-place="-1"
+              ><img src="../ruang.webp" alt="Ruang 网站" draggable="false"
+            /></a>
+          </div>
+          <div class="caption">
+            <button aria-label="上一个项目">←</button>
+            <a href="#nord" aria-live="polite">Norð <span>↘</span></a>
+            <button aria-label="下一个项目">→</button>
+          </div>
+          <div class="edge">
+            <a href="#projects">向下滚动 ↓</a
+            ><span>马来西亚 <time></time></span>
+          </div>
+        </section>
+      </div>
       <div id="projects">
         <article id="nord" class="project">
           <div class="text">
@@ -98,7 +113,7 @@
           <div class="text">
             <div class="tag">02 / 05 · 香氛</div>
             <h2>Oréa<br /><em>Parfums</em></h2>
-            <p>怎样让人隔着屏幕感受香气？我为每款香水选了一种颜色，配上一段情境。瓶身缓缓转动，前调、中调与后调依次展开。</p>
+            <p>怎样让人隔着屏幕感受香气？我为每款香水选了一种颜色，配上一段情境。随着页面滚动，瓶身缓缓转动，细雾在空中散开，前调、中调与后调依次展开。</p>
             <a
               class="launch"
               href="/orea-parfums/zh/"
@@ -118,7 +133,7 @@
           <div class="text">
             <div class="tag">03 / 05 · 投资</div>
             <h2>Axial<br /><em>Capital</em></h2>
-            <p>一座蓝色雕塑，是我为这家投资机构设计的视觉标志。随着页面滚动，112 片薄翼旋转错落，为投资策略和企业故事留出空间。</p>
+            <p>一座蓝色雕塑，是我为这家投资机构设计的视觉标志。向下滚动，穿过 112 片薄翼构成的隧道，看它们扭转成螺旋，最终拼成 Axial 的标志。</p>
             <a
               class="launch"
               href="/axial-capital/zh/"
@@ -187,7 +202,9 @@
         href="https://wa.me/601157006304"
         target="_blank"
         rel="noopener"
-        >联系<em>我</em> ↗</a
+        >联系<em>我<svg class="flourish" aria-hidden="true" viewBox="0 0 330 160" preserveAspectRatio="none">
+          <path pathLength="1" d="M275 14C178 -1 17 45 9 97C-2 165 223 165 303 90C375 22 196 -27 45 62"/>
+        </svg></em> ↗</a
       >
       <div class="foot">
         <a href="https://wa.me/601157006304" target="_blank" rel="noopener"

@@ -38,45 +38,60 @@
       >
     </header>
     <main id="top">
-      <section class="hero" aria-label="Featured work">
-        <div class="intro">
-          <div class="tag">Web design &amp; development</div>
-          <h1>Selected <em>Work</em><sup>(05)</sup></h1>
-        </div>
-        <div
-          class="deck"
-          role="group"
-          aria-label="Project gallery. Swipe or use the arrow keys."
-        >
-          <a href="#nord" data-place="0"
-            ><img src="nord.webp" alt="Norð website" draggable="false"
-          /></a>
-          <a href="#orea" data-place="1"
-            ><img src="orea.webp" alt="Oréa Parfums website" draggable="false"
-          /></a>
-          <a href="#axial" data-place="2"
-            ><img
-              src="axial.webp"
-              alt="Axial Capital website"
-              draggable="false"
-          /></a>
-          <a href="#tempo" data-place="-2"
-            ><img src="tempo.webp" alt="Tempo website" draggable="false"
-          /></a>
-          <a href="#ruang" data-place="-1"
-            ><img src="ruang.webp" alt="Ruang website" draggable="false"
-          /></a>
-        </div>
-        <div class="caption">
-          <button aria-label="Previous project">←</button>
-          <a href="#nord" aria-live="polite">Norð <span>↘</span></a>
-          <button aria-label="Next project">→</button>
-        </div>
-        <div class="edge">
-          <a href="#projects">Scroll to explore ↓</a
-          ><span>Malaysia &nbsp; <time></time></span>
-        </div>
-      </section>
+      <div class="runway">
+        <section class="hero" aria-label="Featured work">
+          <div class="orbit" aria-hidden="true">
+            <div class="track"></div>
+            <div class="seal">
+              <svg viewBox="0 0 240 240">
+                <defs>
+                  <path id="circle" d="M120 120m-103 0a103 103 0 1 1 206 0a103 103 0 1 1-206 0" />
+                </defs>
+                <text><textPath href="#circle" textLength="645">XTHINK  ✳  WEB DESIGN  ✳  DEVELOPMENT  ✳  MALAYSIA  ✳  </textPath></text>
+              </svg>
+              <div class="burst"></div>
+            </div>
+            <div class="signature">Xthink</div>
+          </div>
+          <div class="intro">
+            <div class="tag">Web design &amp; development</div>
+            <h1>Selected <em>Work</em><sup>(05)</sup></h1>
+          </div>
+          <div
+            class="deck"
+            role="group"
+            aria-label="Project gallery. Swipe or use the arrow keys."
+          >
+            <a href="#nord" data-place="0"
+              ><img src="nord.webp" alt="Norð website" draggable="false"
+            /></a>
+            <a href="#orea" data-place="1"
+              ><img src="orea.webp" alt="Oréa Parfums website" draggable="false"
+            /></a>
+            <a href="#axial" data-place="2"
+              ><img
+                src="axial.webp"
+                alt="Axial Capital website"
+                draggable="false"
+            /></a>
+            <a href="#tempo" data-place="-2"
+              ><img src="tempo.webp" alt="Tempo website" draggable="false"
+            /></a>
+            <a href="#ruang" data-place="-1"
+              ><img src="ruang.webp" alt="Ruang website" draggable="false"
+            /></a>
+          </div>
+          <div class="caption">
+            <button aria-label="Previous project">←</button>
+            <a href="#nord" aria-live="polite">Norð <span>↘</span></a>
+            <button aria-label="Next project">→</button>
+          </div>
+          <div class="edge">
+            <a href="#projects">Scroll to explore ↓</a
+            ><span>Malaysia &nbsp; <time></time></span>
+          </div>
+        </section>
+      </div>
       <div id="projects">
         <article id="nord" class="project">
           <div class="text">
@@ -98,7 +113,7 @@
           <div class="text">
             <div class="tag">02 / 05 &nbsp; · &nbsp; Fragrance</div>
             <h2>Oréa<br /><em>Parfums</em></h2>
-            <p>How do you convey a scent on screen? For Oréa, I paired each fragrance with a colour and a mood. As the bottle turns, the notes unfold one by one.</p>
+            <p>How do you convey a scent on screen? For Oréa, I paired each fragrance with a colour and a mood. As you scroll, the bottle turns, a fine mist hangs in the air and the notes unfold one by one.</p>
             <a
               class="launch"
               href="/orea-parfums/"
@@ -118,7 +133,7 @@
           <div class="text">
             <div class="tag">03 / 05 &nbsp; · &nbsp; Investment</div>
             <h2>Axial<br /><em>Capital</em></h2>
-            <p>A single blue sculpture gives this investment firm its visual identity. Its 112 fins shift as you scroll, leaving room for the strategy and the companies behind it.</p>
+            <p>A single blue sculpture gives this investment firm its visual identity. Scroll through a tunnel of 112 fins and watch them twist into a helix, then assemble into the Axial mark.</p>
             <a
               class="launch"
               href="/axial-capital/"
@@ -187,7 +202,9 @@
         href="https://wa.me/601157006304"
         target="_blank"
         rel="noopener"
-        >Let's <em>talk</em> ↗</a
+        >Let's <em>talk<svg class="flourish" aria-hidden="true" viewBox="0 0 330 160" preserveAspectRatio="none">
+          <path pathLength="1" d="M275 14C178 -1 17 45 9 97C-2 165 223 165 303 90C375 22 196 -27 45 62"/>
+        </svg></em> ↗</a
       >
       <div class="foot">
         <a href="https://wa.me/601157006304" target="_blank" rel="noopener"

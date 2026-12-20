@@ -2,7 +2,7 @@
 
 [Open the portfolio](https://xthink-studio.pages.dev/)
 
-A responsive gallery for five independent web design concepts. Browse with the arrows, keyboard or swipe gestures. Scroll for the project stories. Each project opens in an interactive viewer with a choice of desktop and mobile layouts on larger screens.
+A responsive gallery for five independent web design concepts. Browse with the arrows, keyboard or swipe gestures. Scroll to open the gallery into an orbit around the Xthink mark. Portrait screens show the mobile designs on the reverse of each card. Select a card to jump to the project, or keep scrolling through all five. Reduced motion skips the orbit and extended scroll distance. Each project opens in an interactive viewer with a choice of desktop and mobile layouts on larger screens.
 
 Built with HTML, CSS and JavaScript. Serve from the domain root. The live previews require internet access and load only when opened. The project images are screenshots of the working designs.
 
