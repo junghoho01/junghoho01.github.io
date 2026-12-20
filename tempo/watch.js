@@ -31,7 +31,7 @@ for (const [x, y, r] of [
       r +
       "%;height:" +
       r +
-      '%;--speed:' + (12 + r / 3) + 's;--direction:' + (x % 2 ? 'reverse' : 'normal') + '"></div>',
+      '%;--speed:' + (12 + r / 3) + 's;--direction:' + (x % 2 ? 'reverse' : 'normal') + '"><i></i><b></b></div>',
   );
 }
 const buttons = document.querySelectorAll(".swatches button");
@@ -51,31 +51,56 @@ $("#light").onclick = (e) =>
     "aria-pressed",
     String(document.body.classList.toggle("night")),
   );
-// The sound is opt-in and only plays while the watch is visible.
-let audio, sound = false, lastSecond = -1;
+// Unlock audio synchronously from the tap. Schedule quiet ticks ahead on the
+// audio clock so timer jitter does not make them uneven.
+let audio, sound = false, audioTimer, nextTick = 0;
 const soundButton = $("#sound");
-soundButton.onclick = async () => {
-  sound = !sound;
-  if (sound) {
-    try {
-      audio ||= new (window.AudioContext || window.webkitAudioContext)();
-      await audio.resume();
-    } catch { sound = false; }
-  }
+function soundLabel(message) {
   soundButton.setAttribute("aria-pressed", String(sound));
-  soundButton.textContent = zh ? (sound ? "声音开" : "声音关") : (sound ? "Sound on" : "Sound off");
-};
-function clickTick() {
-  if (!sound || !audio || document.hidden || $("main").getBoundingClientRect().bottom < 0) return;
-  const oscillator = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
-  oscillator.type = "triangle";
-  oscillator.frequency.setValueAtTime(1650, now);
-  oscillator.frequency.exponentialRampToValueAtTime(700, now + .018);
-  gain.gain.setValueAtTime(.025, now);
-  gain.gain.exponentialRampToValueAtTime(.0001, now + .022);
-  oscillator.connect(gain).connect(audio.destination);
-  oscillator.start(now); oscillator.stop(now + .025);
+  soundButton.textContent = message || (zh ? (sound ? "声音开" : "声音关") : (sound ? "Sound on" : "Sound off"));
 }
+function stopAudio() {
+  sound = false;
+  clearInterval(audioTimer);
+  soundLabel();
+}
+function scheduleTicks() {
+  if (!sound || !audio || audio.state !== "running" || document.hidden) return;
+  const now = audio.currentTime;
+  if (nextTick < now || nextTick > now + 1) nextTick = now + .03;
+  while (nextTick < now + .18) {
+    const oscillator = audio.createOscillator(), gain = audio.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.setValueAtTime(1800, nextTick);
+    oscillator.frequency.exponentialRampToValueAtTime(760, nextTick + .018);
+    gain.gain.setValueAtTime(.0001, nextTick);
+    gain.gain.exponentialRampToValueAtTime(.035, nextTick + .002);
+    gain.gain.exponentialRampToValueAtTime(.0001, nextTick + .028);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    oscillator.start(nextTick); oscillator.stop(nextTick + .03);
+    nextTick += 1;
+  }
+}
+soundButton.onclick = () => {
+  if (sound) { stopAudio(); return; }
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    const unlock = audio.createBufferSource();
+    unlock.buffer = audio.createBuffer(1, 1, audio.sampleRate);
+    unlock.connect(audio.destination);
+    unlock.start();
+    const resumed = audio.resume();
+    Promise.resolve(resumed).then(() => {
+      if (audio.state !== "running") throw Error("Audio unavailable");
+      sound = true; soundLabel(); nextTick = 0;
+      scheduleTicks(); audioTimer = setInterval(scheduleTicks, 100);
+    }).catch(() => { stopAudio(); soundLabel(zh ? "声音不可用" : "Sound unavailable"); });
+  } catch { stopAudio(); soundLabel(zh ? "声音不可用" : "Sound unavailable"); }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && sound) stopAudio();
+});
 let format;
 function zone(timeZone) {
   format = new Intl.DateTimeFormat("en-GB", {
@@ -94,7 +119,6 @@ function tick() {
     format.formatToParts(new Date()).map((v) => [v.type, v.value]),
   );
   const { day, hour, minute, second } = values;
-  if (second !== lastSecond) { lastSecond = second; clickTick(); }
   $("time").textContent = day;
   $("output").textContent = [hour, minute, second].join(":");
   const min = +minute + second / 60;

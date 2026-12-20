@@ -642,3 +642,11 @@ header .language:hover { text-decoration: underline; text-underline-offset: 5px;
 .gear:nth-child(even):before { background: radial-gradient(#272726 0 9%, #dbbd86 10% 17%, transparent 18%), repeating-conic-gradient(#777569 0 43deg, #d5ba83 45deg 58deg, #514c40 60deg); }
 @media(max-width: 500px) { #sound { font-size: 10px; padding: 9px; } header { gap: 2vw; } }
 @media (prefers-reduced-motion: reduce) { .gear { animation: none; } }
+/* Layered plates, spokes, jewels and a brushed steel movement bridge. */
+.engine { background: repeating-linear-gradient(112deg,#fff2 0 .12cqw,transparent .15cqw .45cqw), radial-gradient(circle at 30% 25%,#c8c5bb,#5c5b56 68%,#353530); }
+.engine::before { content:''; position:absolute; inset:12% 8% 20%; border-radius:44% 35% 48% 33%; background:repeating-linear-gradient(115deg,#fff2 0 .12cqw,transparent .16cqw .42cqw),linear-gradient(130deg,#e2ded2,#77766f 48%,#c3bfb3); box-shadow:0 .8cqw 1.2cqw #0009,inset 0 0 0 .4cqw #efeadb; }
+.gear { background:repeating-conic-gradient(#c89e55 0 4deg,transparent 4deg 7.5deg); filter:drop-shadow(.4cqw .6cqw .35cqw #0008); }
+.gear:before { inset:7%; border:.8cqw solid #dfbf7e; background:radial-gradient(circle,#584431 0 7%,#f0d49a 8% 12%,transparent 13% 19%,#aa8149 20% 24%,transparent 25% 64%,#dfbb76 65% 72%,#86632f 73%),repeating-conic-gradient(#bd9454 0 8deg,transparent 8deg 52deg,#d9b673 52deg 60deg); box-shadow:inset 0 0 .8cqw #51402b; }
+.gear:after { inset:39%; border:.4cqw solid #9c773e; background:radial-gradient(circle,#f9e7c1 0 15%,#9b233b 17% 37%,#ebc987 40% 61%,#72502f 65%); }
+.gear i { position:absolute; inset:19%; border:.3cqw solid #f1d49a; border-radius:50%; box-shadow:inset 0 0 .5cqw #0009; }
+.gear b { position:absolute; width:12%; height:12%; left:44%; top:44%; border-radius:50%; background:radial-gradient(circle,#fbe6bf,#8b2034 40%,#67422b 48%,#e5be78 70%); }
