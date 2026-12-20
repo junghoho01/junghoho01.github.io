@@ -7,9 +7,8 @@ A responsive gallery for five independent web design concepts. Browse with the a
 Built with HTML, CSS and JavaScript. Serve from the domain root. The live previews require internet access and load only when opened. The project images are screenshots of the working designs.
 
 - [Oréa Parfums](https://xthink-studio.pages.dev/orea-parfums/)
-- [Axial Capital](https://xthink-studio.pages.dev/axial-capital/)
 - [Ruang](https://xthink-studio.pages.dev/ruang-architecture/)
-
+- [Axial Capital](https://xthink-studio.pages.dev/axial-capital/)
 - [Tempo](https://xthink-studio.pages.dev/tempo/)
 - [Norð](https://xthink-studio.pages.dev/nord/)
 
