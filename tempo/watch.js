@@ -31,7 +31,7 @@ for (const [x, y, r] of [
       r +
       "%;height:" +
       r +
-      '%"></div>',
+      '%;--speed:' + (12 + r / 3) + 's;--direction:' + (x % 2 ? 'reverse' : 'normal') + '"></div>',
   );
 }
 const buttons = document.querySelectorAll(".swatches button");
@@ -51,6 +51,31 @@ $("#light").onclick = (e) =>
     "aria-pressed",
     String(document.body.classList.toggle("night")),
   );
+// The sound is opt-in and only plays while the watch is visible.
+let audio, sound = false, lastSecond = -1;
+const soundButton = $("#sound");
+soundButton.onclick = async () => {
+  sound = !sound;
+  if (sound) {
+    try {
+      audio ||= new (window.AudioContext || window.webkitAudioContext)();
+      await audio.resume();
+    } catch { sound = false; }
+  }
+  soundButton.setAttribute("aria-pressed", String(sound));
+  soundButton.textContent = zh ? (sound ? "声音开" : "声音关") : (sound ? "Sound on" : "Sound off");
+};
+function clickTick() {
+  if (!sound || !audio || document.hidden || $("main").getBoundingClientRect().bottom < 0) return;
+  const oscillator = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
+  oscillator.type = "triangle";
+  oscillator.frequency.setValueAtTime(1650, now);
+  oscillator.frequency.exponentialRampToValueAtTime(700, now + .018);
+  gain.gain.setValueAtTime(.025, now);
+  gain.gain.exponentialRampToValueAtTime(.0001, now + .022);
+  oscillator.connect(gain).connect(audio.destination);
+  oscillator.start(now); oscillator.stop(now + .025);
+}
 let format;
 function zone(timeZone) {
   format = new Intl.DateTimeFormat("en-GB", {
@@ -69,6 +94,7 @@ function tick() {
     format.formatToParts(new Date()).map((v) => [v.type, v.value]),
   );
   const { day, hour, minute, second } = values;
+  if (second !== lastSecond) { lastSecond = second; clickTick(); }
   $("time").textContent = day;
   $("output").textContent = [hour, minute, second].join(":");
   const min = +minute + second / 60;
