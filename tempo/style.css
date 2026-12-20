@@ -609,3 +609,22 @@ header > a:nth-child(2) {
     font-size: 10vw;
   }
 }
+
+/* Language navigation and Chinese typesetting */
+header .language {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 40px;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  background: var(--paper);
+  border-radius: 30px;
+  padding-inline: 10px;
+}
+header .language:hover { text-decoration: underline; text-underline-offset: 5px; }
+:lang(zh) p { line-height: 1.7; letter-spacing: 0; }
+
+:lang(zh) :is(h2, h3) { line-height: 1.2; letter-spacing: 0; }
+:lang(zh) footer h3 { font-size: min(12vw, 110px); }

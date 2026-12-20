@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d2027" />
+    <title>Norð — 流动的冰岛</title>
+    <meta
+      name="description"
+      content="从黑沙滩到北极光，滑动浏览或自动播放这段冰岛之旅。"
+    />
+    <link rel="preload" href="../0.webp" as="image" />
+    <link rel="stylesheet" href="../style.css" />
+    <script defer src="../landscape.js"></script>
+    <script defer src="../journey.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="stage">
+        <div class="still"></div>
+        <canvas aria-hidden="true"></canvas>
+        <div class="shade"></div>
+        <header>
+          <a href="#start" class="brand"
+            ><svg viewBox="0 0 50 32">
+              <path
+                d="M1 28 16 4l15 24M16 28 31 4l16 24M8 28l8-13 8 13M24 28l7-13 8 13"
+              /></svg
+            >NORÐ</a
+          >
+          <a class="language" lang="en" hreflang="en" href="../">EN</a><button id="sound" aria-pressed="false">
+            <i></i><span>声音关</span>
+          </button>
+          <button id="index">章节 <b></b></button>
+        </header>
+        <div class="intro">
+          <small>冰岛旅行手记 / 第一卷</small>
+          <h1>Iceland</h1>
+        </div>
+        <div class="flock" aria-hidden="true"></div>
+        <section class="entry">
+          <small id="location">01 / 斯托克角</small>
+          <h2>大西洋<br />之滨</h2>
+          <p></p>
+        </section>
+        <div class="tools">
+          <button id="play" aria-pressed="false">
+            <span class="disc"></span><span id="toggle">播放旅程</span>
+          </button>
+          <button id="night" aria-pressed="true" title="切换天色">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z" /></svg
+            ><span>日景</span>
+          </button>
+        </div>
+        <div class="rail">
+          <button id="prev" aria-label="上一章">←</button>
+          <div id="track"></div>
+          <button id="next" aria-label="下一章">→</button>
+        </div>
+        <a id="down" href="#falls"><span>向下滚动</span> <b>↓</b></a>
+        <aside>
+          <svg viewBox="0 0 224 104" aria-label="路线示意图">
+            <path
+              id="path"
+              d="M12 80Q24 68 26 72T42 60L57 67 78 40 92 46Q110 55 128 31T151 38L163 29 175 41Q190 45 198 23L213 16"
+            />
+            <path id="traveled" />
+            <circle r="5" cx="12" cy="80" /></svg
+          ><small>路线 00 / 04</small>
+        </aside>
+      </div>
+      <div class="anchors" aria-hidden="true">
+        <div id="start"></div>
+        <div id="falls"></div>
+        <div id="ravine"></div>
+        <div id="sky"></div>
+      </div>
+    </main>
+    <dialog aria-label="章节">
+      <div class="head">
+        <small>Norð / 旅行手记</small
+        ><button class="close">关闭 ×</button>
+      </div>
+      <nav></nav>
+      <small>Xthink 旅行网站概念设计 · 路线示意</small>
+    </dialog>
+  </body>
+</html>

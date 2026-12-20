@@ -1,5 +1,12 @@
+const zh = document.documentElement.lang === "zh-Hans";
 const $ = (s) => document.querySelector(s);
-const chapters = [
+const imageDir = zh ? "../" : "";
+const chapters = zh ? [
+  ["start", "斯托克角", "大西洋<br>之滨", ""],
+  ["falls", "塞里雅兰瀑布", "白练如帘", "河水越过崖壁，垂成一道白帘。崖脚下，风卷着水雾掠过草地。"],
+  ["ravine", "羽毛峡谷", "深谷一线", "站在崖边，河流细得像一缕松开的线。目光沿着它穿过长满苔藓的岩壁，直到水面消失在转弯处。"],
+  ["sky", "入夜", "守候极光", "起初只看得见一丝微光。随后，一道绿光在地平线上弯成弧线，整片夜空都流动起来。"],
+] : [
   ["start", "Stokksnes", "The edge of<br>the Atlantic", ""],
   [
     "falls",
@@ -35,7 +42,7 @@ chapters.forEach(([id, name], i) => {
     '<a href="#' +
       id +
       '"><img src="' +
-      i +
+      imageDir + i +
       '.webp" alt=""><small>' +
       num +
       "</small>" +
@@ -100,7 +107,7 @@ function play(on) {
   if (on && scrollY >= document.documentElement.scrollHeight - innerHeight - 2)
     autoY = 0;
   $("#play").setAttribute("aria-pressed", String(on));
-  $("#toggle").textContent = on ? "Pause journey" : "Play journey";
+  $("#toggle").textContent = zh ? (on ? "暂停旅程" : "播放旅程") : (on ? "Pause journey" : "Play journey");
   schedule();
 }
 function stop() {
@@ -110,7 +117,7 @@ $("#play").onclick = () => play(!playing);
 $("#night").onclick = () => {
   night = !night;
   $("#night").setAttribute("aria-pressed", String(night));
-  $("#night span").textContent = night ? "Daylight" : "After dark";
+  $("#night span").textContent = zh ? (night ? "日景" : "夜景") : (night ? "Daylight" : "After dark");
   schedule();
 };
 $("#index").onclick = () => {
@@ -128,7 +135,7 @@ function go(i) {
     behavior: reduced.matches ? "instant" : "smooth",
   });
 }
-document.querySelectorAll("a").forEach(
+document.querySelectorAll('a[href^="#"]').forEach(
   (link) =>
     (link.onclick = (e) => {
       e.preventDefault();
@@ -216,7 +223,7 @@ function paint(now) {
   document.body.classList.toggle("rendered", !!ok);
   canvas.style.visibility = ok ? "visible" : "hidden";
   if (!ok) {
-    $(".still").style.backgroundImage = "url(" + chapter + ".webp)";
+    $(".still").style.backgroundImage = "url(" + imageDir + chapter + ".webp)";
     $(".still").style.filter =
       night && chapter === 0
         ? "brightness(.48) saturate(1.8) hue-rotate(18deg)"
@@ -230,7 +237,7 @@ function paint(now) {
     $(".entry p").textContent = note;
     $("#down").href = "#" + chapters[(current + 1) % 4][0];
     $("#down span").textContent =
-      current === 3 ? "Back to start" : "Scroll to explore";
+      zh ? (current === 3 ? "回到起点" : "向下滚动") : (current === 3 ? "Back to start" : "Scroll to explore");
     $("#down b").textContent = current === 3 ? "↑" : "↓";
     $("#night").hidden = current !== 0;
     document.querySelectorAll("nav a,#track a").forEach((a) => {
@@ -253,7 +260,7 @@ function paint(now) {
       "translate(" + (pos.x - 12) + " " + (pos.y - 80) + ")",
     );
     $("#traveled").style.strokeDashoffset = lengthOfRoute * (1 - route);
-    const percent = "Route / " + Math.round(route * 100) + "%";
+    const percent = (zh ? "路线 / " : "Route / ") + Math.round(route * 100) + "%";
     if ($("aside small").textContent !== percent)
       $("aside small").textContent = percent;
     entries.forEach((a, i) =>
@@ -349,7 +356,7 @@ $("#sound").onclick = async () => {
   master.gain.setTargetAtTime(on ? 1 : 0, ac.currentTime, 0.13);
   if (!on) timer = setTimeout(() => ac.suspend(), 650);
   $("#sound").setAttribute("aria-pressed", String(on));
-  $("#sound span").textContent = on ? "Sound on" : "Sound off";
+  $("#sound span").textContent = zh ? (on ? "声音开" : "声音关") : (on ? "Sound on" : "Sound off");
 };
 document.onvisibilitychange = () => {
   if (document.hidden) {

@@ -591,3 +591,24 @@ nav a[aria-current] {
     display: none;
   }
 }
+
+/* Language navigation and Chinese typesetting */
+header .language {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 40px;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+header .language:hover { text-decoration: underline; text-underline-offset: 5px; }
+:lang(zh) p { line-height: 1.7; letter-spacing: 0; }
+
+:lang(zh) h2 { line-height: 1.15; letter-spacing: 0; }
+@media (max-width: 540px) {
+  header { gap: 3vw; }
+  #sound span { position: absolute; clip-path: inset(50%); width: 1px; }
+  #sound i { display: flex; }
+  #sound { padding-block: 12px; }
+}

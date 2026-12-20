@@ -1,10 +1,11 @@
+const zh = document.documentElement.lang === "zh-Hans";
 const $ = (s) => document.querySelector(s);
 const deck = $(".deck");
 const slides = [...deck.querySelectorAll("a")];
 const caption = $(".caption a");
 const projects = [...document.querySelectorAll(".project")];
 const names = slides.map((a) =>
-  a.querySelector("img").alt.replace(/ website$/, ""),
+  a.querySelector("img").alt.replace(/ (website|网站)$/, ""),
 );
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let current = 0,
@@ -19,7 +20,7 @@ function show(index) {
     slide.inert = Math.abs(offset) > 1;
     slide.setAttribute(
       "aria-label",
-      (offset ? "Select " : "Explore ") + names[i],
+      (zh ? (offset ? "选择 " : "浏览 ") : (offset ? "Select " : "Explore ")) + names[i],
     );
   });
   caption.firstChild.textContent = names[current] + " ";
@@ -167,17 +168,26 @@ function setDevice(phone) {
 devices.forEach((button, i) => (button.onclick = () => setDevice(i === 1)));
 projects.forEach((project, i) => {
   const preview = project.querySelector(".screens");
-  preview.setAttribute("aria-label", "Preview " + names[i]);
+  preview.setAttribute("aria-label", (zh ? "预览 " : "Preview ") + names[i]);
   preview.onclick = () => {
     const url = project.querySelector(".launch").href;
     setDevice(false);
     $(".toolbar strong").textContent = names[i];
     $(".toolbar a").href = url;
-    player.title = names[i] + " live website";
+    player.title = names[i] + (zh ? " 网站预览" : " live website");
     player.src = url;
     modal.showModal();
     $(".close").focus();
   };
 });
 $(".close").onclick = () => modal.close();
-modal.onclose = () => player.removeAttribute("src");
+modal.onclose = () => {
+  if (!modal.open) player.removeAttribute("src");
+};
+player.addEventListener("load", () => {
+  // Follow language changes inside a live preview.
+  const url = player.contentDocument?.URL;
+  if (modal.open && url?.startsWith(location.origin + "/")) {
+    $(".toolbar a").href = url;
+  }
+});

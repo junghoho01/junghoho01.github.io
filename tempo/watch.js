@@ -1,3 +1,4 @@
+const zh = document.documentElement.lang === "zh-Hans";
 const $ = (s) => document.querySelector(s);
 for (let i = 0; i < 60; i++) {
   const tag = i % 5 ? "i" : "b";
@@ -86,7 +87,11 @@ document.querySelectorAll(".cities button").forEach(
       location.hash = "start";
     }),
 );
-const parts = [
+const parts = zh ? [
+  ["机芯", "手腕摆动时，自动陀随之转动，为发条上链。表盘下的齿轮组将动力传至指针。"],
+  ["表盘", "大号数字搭配宽指针，读时一目了然。开启夜光，在暗处也能看清刻度。"],
+  ["表镜", "抛光精钢表圈环绕蓝宝石水晶表镜。平整的镜面让反光集中在边缘。"],
+] : [
   [
     "Movement",
     "A rotor winds the mainspring as the wrist moves. Below the dial, a train of gears carries that energy to the hands.",
@@ -116,7 +121,7 @@ function paint() {
   lastOpen = open;
   const gap = $(".watch").offsetWidth * open;
   if (idx !== previous) {
-    $(".spec small").textContent = "0" + (idx + 1) + " / 03 — Anatomy";
+    $(".spec small").textContent = "0" + (idx + 1) + (zh ? " / 03 — 腕表构造" : " / 03 — Anatomy");
     $(".spec h3").textContent = parts[idx][0];
     $(".spec p").textContent = parts[idx][1];
     previous = idx;

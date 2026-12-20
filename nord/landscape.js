@@ -176,7 +176,7 @@ void main(){
       photos[i] = upload(img);
       loaded();
     };
-    img.src = i + ".webp";
+    img.src = (document.documentElement.lang === "zh-Hans" ? "../" : "") + i + ".webp";
   }
   const compact = matchMedia("(pointer: coarse), (max-width: 760px)");
   let bufferHeight = 0,
