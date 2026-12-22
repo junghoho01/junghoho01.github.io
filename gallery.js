@@ -155,6 +155,9 @@ function illustration(id) {
       svg.innerHTML = '<circle r="352"/><circle r="360"/><circle r="401"/>' +
         repeat(180, i => `<path d="M0 -396V${i%15 ? i%3 ? -390 : -383 : -365}" stroke-width="${i%15 ? 1 : 4}" transform="rotate(${i*2})"/>`);
       break;
+    case "riff":
+      svg.innerHTML = repeat(23, i => `<circle r="${110 + 14*i}"/>`);
+      break;
     case "ruang":
       svg.innerHTML = repeat(25, i =>
         `<path transform="translate(${i*5} ${i*2}) scale(${1-i*.027})" d="M-410 500V-12a410 410 0 0 1 820 0V500"/>`);
@@ -239,16 +242,16 @@ function gallery(p) {
   if (!orbiting || deck.inert) return;
 
   const scale = portrait.matches
-    ? Math.min(w * .64, h * .35) / width
-    : Math.min(w * .255, h * .385) / width;
+    ? Math.min(w * .59, h * .33) / width
+    : Math.min(w * .235, h * .34) / width;
   const flip = ramp(p, .16, .37);
   deck.classList.toggle("turned", flip >= .5);
   deck.style.setProperty("--flip", flip*180 + "deg");
   slides.forEach(a => {
     const pos = Number(a.dataset.place);
     const dir = Math.sign(pos);
-    const far = Math.abs(pos) === 2;
-    const angle = pos * Math.PI * .4 + turn * Math.PI * 1.23 - Math.PI * .37;
+    const far = Math.abs(pos) > 1;
+    const angle = pos * 2 * Math.PI / slides.length + turn * Math.PI * 1.23 - Math.PI * .37;
     const radius = enter * (1 + exit * 1.7);
     const startX = pos * width * (small ? 1.01 : 1.02);
     const x = startX * (1-enter) + Math.sin(angle) * dx * radius;
